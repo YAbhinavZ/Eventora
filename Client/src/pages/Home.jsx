@@ -22,9 +22,23 @@ const Home = () => {
     return () => clearTimeout(timeoutId);
   }, [search]);
 
+  // const fetchEvents = async () => {
+  //   try {
+  //     const { data } = await api.get(`/events?search=${search}`);
+  //     setEvents(data);
+  //   } catch (error) {
+  //     console.error("Error fetching events:", error);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
   const fetchEvents = async () => {
     try {
       const { data } = await api.get(`/events?search=${search}`);
+  
+      console.log("EVENT API RESPONSE:", data);
+      console.log("IS ARRAY:", Array.isArray(data));
+  
       setEvents(data);
     } catch (error) {
       console.error("Error fetching events:", error);

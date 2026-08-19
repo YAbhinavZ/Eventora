@@ -20,7 +20,7 @@ const UserDashboard = () => {
 
     const fetchBookings = async () => {
         try {
-            const { data } = await api.get('/bookings/my');
+            const { data } = await api.get('/bookings/my-bookings');
             setBookings(data);
         } catch (error) {
             console.error('Error fetching bookings', error);

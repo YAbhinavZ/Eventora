@@ -78,6 +78,7 @@ export const login = async (req, res) => {
       message: "Login successful",
       token: generateToken(user._id, user.role),
     });
+    
   } catch (error) {
     res.status(500).json({ message: "Internal server error" });
   }

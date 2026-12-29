@@ -32,7 +32,12 @@ export const register = async (req, res) => {
       otp,
       action: "account_verification",
     });
-    await sendOTPEmail(email, otp, "account_verification");
+    const sent = await sendOTPEmail(email, otp, "account_verification");
+    if (!sent) {
+      return res.status(502).json({
+        message: "Account created, but we couldn't email your code. Please log in to get a new one.",
+      });
+    }
 
     res.status(201).json({ message: "User registered successfully" });
   } catch (error) {
@@ -66,9 +71,10 @@ export const login = async (req, res) => {
         { upsert: true }
       );
       await sendOTPEmail(email, otp, "account_verification");
-      return res
-        .status(400)
-        .json({ message: "Account not verified. OTP sent to email." });
+      return res.status(400).json({
+        needsVerification: true,
+        message: "Account not verified. OTP sent to email.",
+      });
     }
     res.status(200).json({
       id: user._id,

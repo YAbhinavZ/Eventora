@@ -1,22 +1,32 @@
 import { eventModel } from "../models/Event.js";
 
+
+
 export const getAllEvents = async (req, res) => {
   try {
+    const { search, category, location } = req.query;
     const filters = {};
 
-    if (req.query.category) {
-      filters.category = req.query.category;
+    if (category) {
+      filters.category = category;
     }
-    if (req.query.location) {
-      filters.location = req.query.location;
+    if (location) {
+      filters.location = location;
     }
+    if (search?.trim()) {
+      const safe = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filters.title = { $regex: safe, $options: "i" };
+    }
+
     const events = await eventModel.find(filters);
 
     res.json(events);
   } catch (error) {
+    console.error("GET EVENTS ERROR:", error);
     res.status(500).json({ message: "Server error" });
   }
 };
+
 export const getEventById = async (req, res) => {
   try {
     const event = await eventModel.findById(req.params.id);

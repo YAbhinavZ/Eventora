@@ -16,32 +16,29 @@ const Home = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      fetchEvents();
-    }, 400); // 400ms debounce
-    return () => clearTimeout(timeoutId);
+    const timer = setTimeout(fetchEvents, 300); // waits until typing pauses
+    return () => clearTimeout(timer);
   }, [search]);
 
-  // const fetchEvents = async () => {
-  //   try {
-  //     const { data } = await api.get(`/events?search=${search}`);
-  //     setEvents(data);
-  //   } catch (error) {
-  //     console.error("Error fetching events:", error);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
   const fetchEvents = async () => {
     try {
-      const { data } = await api.get(`/events?search=${search}`);
-  
-      console.log("EVENT API RESPONSE:", data);
-      console.log("IS ARRAY:", Array.isArray(data));
-  
-      setEvents(data);
+      const { data } = await api.get("/events", { params: { search } });
+
+      const list = Array.isArray(data) ? data : data?.events;
+
+      if (!Array.isArray(list)) {
+        console.error("Unexpected response:", data);
+        setEvents([]);
+        return;
+      }
+
+      setEvents(list);
     } catch (error) {
-      console.error("Error fetching events:", error);
+      console.error(
+        "Error fetching events:",
+        error.response?.data || error.message
+      );
+      setEvents([]);
     } finally {
       setLoading(false);
     }
